@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<!--
+  ============================================================
+  IntiMascotas – Sistema de Gestión
+  Archivo:  index.html  ← ESTRUCTURA de la página
+  Autores:  Liceth Carolina Rodríguez Medrano
+            Santiago Hernández Betancourt
+  ------------------------------------------------------------
+  Este archivo HTML define la ESTRUCTURA de todas las pantallas.
+  Los estilos están en:  styles.css  (se enlaza en el <head>)
+  La lógica está en:     script.js   (se enlaza al final del <body>)
+  ============================================================
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntiMascotas – Sistema de Gestión</title>
+
+  <!--
+    ╔══════════════════════════════════════════════════════╗
+    ║  ENLACE CON EL ARCHIVO CSS                          ║
+    ║  La etiqueta <link> conecta este HTML con styles.css ║
+    ║  rel="stylesheet" indica que es una hoja de estilos  ║
+    ║  href="styles.css" es la ruta al archivo CSS         ║
+    ╚══════════════════════════════════════════════════════╝
+  -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!--
+    Fuente Google Fonts: Nunito
+    Se carga desde internet para dar el estilo visual del sistema
+  -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     CONTENEDOR PRINCIPAL DE LA APLICACIÓN
+     Todas las pantallas (páginas) viven dentro de este div.
+     JavaScript controla cuál .page tiene la clase "active"
+     para mostrarla u ocultarla.
+═══════════════════════════════════════════════════════════ -->
+<div class="app" id="app">
+
+
+  <!-- ╔══════════════════════════════════════════════════╗
+       ║  PANTALLA 1: LOGIN                              ║
+       ╚══════════════════════════════════════════════════╝ -->
+  <div class="page active" id="page-login">
+
+    <!-- Logo circular con ícono de tienda -->
+    <div class="login-logo">🏠</div>
+    <div class="login-title">IntiMascotas</div>
+    <div class="login-subtitle">Sistema de Gestión</div>
+
+    <!-- Tarjeta del formulario de login -->
+    <div class="login-card">
+
+      <!-- Campo: Usuario -->
+      <div class="field-group">
+        <label>Usuario</label>
+        <input type="text" id="inp-user" placeholder="Ingrese su usuario">
+      </div>
+
+      <!-- Campo: Contraseña -->
+      <div class="field-group">
+        <label>Contraseña</label>
+        <input type="password" id="inp-pass" placeholder="Ingrese su contraseña">
+      </div>
+
+      <!-- Botón que llama a doLogin() en script.js -->
+      <button class="btn-primary" onclick="doLogin()">INGRESAR</button>
+    </div>
+  </div>
+
+
+  <!-- ╔══════════════════════════════════════════════════╗
+       ║  PANTALLA 2: DASHBOARD (Panel Principal)        ║
+       ╚══════════════════════════════════════════════════╝ -->
+  <div class="page" id="page-dashboard">
+
+    <!-- Barra superior morada -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">🏠 IntiMascotas</div>
+        <div class="topbar-subtitle">Panel Principal</div>
+      </div>
+      <div class="topbar-icons">
+        <!-- El botón llama a doLogout() en script.js -->
+        <button class="topbar-icon" onclick="doLogout()" title="Cerrar sesión">⬡</button>
+      </div>
+    </div>
+
+    <!-- Contenido generado dinámicamente por renderDashboard() -->
+    <div class="scroll-area" id="dashboard-content"></div>
+
+    <!-- Barra de navegación inferior (generada por buildNav()) -->
+    <div class="bottom-nav" id="nav-dashboard"></div>
+  </div>
+
+
+  <!-- ╔══════════════════════════════════════════════════╗
+       ║  PANTALLA 3: VENTAS – Lista de productos        ║
+       ╚══════════════════════════════════════════════════╝ -->
+  <div class="page" id="page-ventas">
+
+    <div class="topbar">
+      <div class="topbar-title">Ventas</div>
+      <div class="topbar-icons">
+        <button class="topbar-icon">⊞</button>
+        <button class="topbar-icon" onclick="doLogout()">→</button>
+      </div>
+    </div>
+
+    <!-- Barra de búsqueda de productos -->
+    <div class="search-bar">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <!-- oninput llama a filterProducts() cada vez que el usuario escribe -->
+        <input type="text" id="search-prod" placeholder="Buscar producto..." oninput="filterProducts()">
+      </div>
+    </div>
+
+    <!-- Lista de productos (llenada por renderProducts()) -->
+    <div class="products-list" id="products-list"></div>
+
+    <!-- Pie de página con resumen del carrito -->
+    <div class="cart-footer" id="cart-footer">
+      <div class="cart-info">
+        <div class="cart-count-badge">
+          🛒 <span id="cart-count">0</span> productos agregados
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="cart-total-text" id="cart-total-text">$0</div>
+        <!-- Navega a confirmar venta -->
+        <button class="btn-confirm" onclick="goTo('page-confirm')">CONFIRMAR VENTA</button>
+      </div>
+    </div>
+
+    <div class="bottom-nav" id="nav-ventas"></div>
+  </div>
+
+
+  <!-- ╔══════════════════════════════════════════════════╗
+       ║  PANTALLA 4: CONFIRMAR VENTA                    ║
+       ╚══════════════════════════════════════════════════╝ -->
+  <div class="page" id="page-confirm">
+
+    <div class="topbar">
+      <!-- Botón atrás: vuelve a la lista de productos -->
+      <button class="topbar-back" onclick="goTo('page-ventas')">←</button>
+      <div class="topbar-title">Confirmar Venta</div>
+      <div style="width:36px"></div>
+    </div>
+
+    <div class="scroll-area" style="padding:0">
+
+      <!-- Sección 1: Lista de productos en el carrito -->
+      <div class="confirm-section">
+        <div class="confirm-section-title">Productos</div>
+        <!-- Llenado por renderConfirm() en script.js -->
+        <div id="confirm-products"></div>
+      </div>
+
+      <!-- Sección 2: Datos del cliente y método de pago -->
+      <div class="confirm-section">
+        <div class="confirm-section-title">Datos del Cliente</div>
+        <input type="text" class="form-field" id="cl-nombre" placeholder="Nombre del cliente *">
+        <input type="tel"  class="form-field" id="cl-tel"    placeholder="Teléfono">
+        <input type="text" class="form-field" id="cl-barrio" placeholder="Barrio">
+        <input type="text" class="form-field" id="cl-dir"    placeholder="Dirección de entrega">
+
+        <div class="confirm-section-title" style="margin-top:4px">Método de Pago</div>
+        <!-- Botones de método de pago: llaman a selectPay() -->
+        <div class="payment-row">
+          <button class="pay-btn selected" id="pay-efectivo"      onclick="selectPay('Efectivo')">Efectivo</button>
+          <button class="pay-btn"          id="pay-tarjeta"       onclick="selectPay('Tarjeta')">Tarjeta</button>
+          <button class="pay-btn"          id="pay-transferencia" onclick="selectPay('Transferencia')">Transferencia</button>
+        </div>
+      </div>
+
+      <!-- Total calculado automáticamente -->
+      <div class="total-bar">
+        <div class="total-label">Total</div>
+        <div class="total-amount" id="confirm-total">$0</div>
+      </div>
+
+      <!-- Botón registrar: llama a registrarVenta() -->
+      <button class="btn-register ready" id="btn-registrar" onclick="registrarVenta()">
+        REGISTRAR VENTA
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ╔══════════════════════════════════════════════════╗
+       ║  PANTALLA 5: DOMICILIOS                         ║
+       ╚══════════════════════════════════════════════════╝ -->
+  <div class="page" id="page-domicilios">
+
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Domicilios</div>
+        <!-- Subtítulo dinámico: "Hoy: X pendientes" -->
+        <div class="topbar-subtitle" id="dom-subtitle">Hoy: 0 pendientes</div>
+      </div>
+      <div class="topbar-icons">
+        <button class="topbar-icon" onclick="doLogout()">→</button>
+      </div>
+    </div>
+
+    <!-- Lista de pedidos (llenada por renderOrders()) -->
+    <div class="order-list" id="order-list"></div>
+
+    <div class="bottom-nav" id="nav-domicilios"></div>
+  </div>
+
+
+  <!-- ╔══════════════════════════════════════════════════╗
+       ║  PANTALLA 6: DETALLE DE PEDIDO                  ║
+       ╚══════════════════════════════════════════════════╝ -->
+  <div class="page" id="page-pedido">
+
+    <div class="topbar">
+      <!-- Volver a la lista de domicilios -->
+      <button class="topbar-back" onclick="goTo('page-domicilios')">←</button>
+      <!-- Título dinámico: "Pedido #1", "Pedido #2"... -->
+      <div class="topbar-title" id="pedido-title">Pedido #1</div>
+      <div style="width:36px"></div>
+    </div>
+
+    <div class="scroll-area" style="padding:0">
+      <!-- Estas tres secciones son llenadas por openPedido() en script.js -->
+      <div class="detail-section" id="pedido-client-info"></div>
+      <div class="detail-section" id="pedido-products"></div>
+      <div class="detail-section" id="pedido-status-section"></div>
+    </div>
+  </div>
+
+
+  <!-- ╔══════════════════════════════════════════════════╗
+       ║  PANTALLA 7: INVENTARIO                         ║
+       ╚══════════════════════════════════════════════════╝ -->
+  <div class="page" id="page-inventario">
+
+    <div class="topbar">
+      <div class="topbar-title">Inventario</div>
+      <div class="topbar-icons">
+        <button class="topbar-icon" onclick="doLogout()">→</button>
+      </div>
+    </div>
+
+    <!-- Chips de filtro por categoría (llenados por renderInventario()) -->
+    <div class="inv-filter-row" id="inv-filters"></div>
+
+    <!-- Tabla de productos (llenada por renderInventario()) -->
+    <div class="inv-table" id="inv-table"></div>
+
+    <div class="bottom-nav" id="nav-inventario"></div>
+  </div>
+
+
+  <!-- ╔══════════════════════════════════════════════════╗
+       ║  PANTALLA 8: REPORTES                           ║
+       ╚══════════════════════════════════════════════════╝ -->
+  <div class="page" id="page-reportes">
+
+    <div class="topbar">
+      <div class="topbar-title">Reportes</div>
+      <div class="topbar-icons">
+        <button class="topbar-icon" onclick="doLogout()">→</button>
+      </div>
+    </div>
+
+    <!-- Métricas y tablas (llenadas por renderReportes()) -->
+    <div class="scroll-area" id="reportes-content"></div>
+
+    <div class="bottom-nav" id="nav-reportes"></div>
+  </div>
+
+
+  <!-- Notificación emergente (toast) – controlada por showToast() -->
+  <div class="toast" id="toast"></div>
+
+</div><!-- /app -->
+
+
+<!--
+  ╔══════════════════════════════════════════════════════╗
+  ║  ENLACE CON EL ARCHIVO JAVASCRIPT                   ║
+  ║  Se coloca al FINAL del <body> para que el HTML     ║
+  ║  esté completamente cargado antes de ejecutar JS.   ║
+  ║  src="script.js" es la ruta al archivo JavaScript   ║
+  ╚══════════════════════════════════════════════════════╝
+-->
+<script src="script.js"></script>
+
+</body>
+</html>
